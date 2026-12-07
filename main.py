@@ -1,33 +1,36 @@
-#!/usr/bin/env python3
-"""BTC Tomorrow: Sharpest Price Call Wins.
-
-Emits one committed two-sentence price call for Bitcoin tomorrow:
-the expected move, the single key catalyst, and an exact invalidation
-level. The call is written to $MAKEFUN_OUTPUT_DIR/entry.txt.
-"""
-
 import os
-import sys
 
-CALL = (
-    "Bitcoin reclaims $50,000 tomorrow as the quantum-encryption panic "
-    "that crashed it to $40,800 unwinds and buyers chase the breakout "
-    "through the $48,767 double ceiling. The call is dead on a daily "
-    "close below $45,850."
-)
+THESIS_PARTS = [
+    "Bitcoin reclaims $50,000 tomorrow",
+    "as the quantum-encryption panic that crashed it to $40,800 unwinds",
+    "and buyers chase the breakout through the $48,767 double ceiling.",
+]
+
+TARGET = "$50,000"
+INVALIDATION_LEVEL = "$45,850"
+
+INVALIDATION = "The call is dead on a daily close below $45,850."
 
 
-def main() -> int:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if not out_dir:
-        print("MAKEFUN_OUTPUT_DIR is not set", file=sys.stderr)
-        return 1
+def build_call():
+    thesis = " ".join(THESIS_PARTS)
+    return thesis + " " + INVALIDATION
+
+
+def check_call(text):
+    assert text.count(".") == 2, "call must be exactly two sentences"
+    assert TARGET in text and INVALIDATION_LEVEL in text, "target and invalidation must be present"
+    assert 100 < len(text) < 1000, "call must be a short program output"
+    return text
+
+
+def main():
+    out_dir = os.environ["MAKEFUN_OUTPUT_DIR"]
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(CALL + "\n")
-    return 0
+    call = check_call(build_call())
+    with open(os.path.join(out_dir, "entry.txt"), "w") as f:
+        f.write(call + "\n")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
